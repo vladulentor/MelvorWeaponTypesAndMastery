@@ -20,16 +20,34 @@ function giveWeaponMasteryXP(weap, amount) {
         args: [weap.returnFakeSkillObj, amount]
     });
 
-    combatMenus.weaponMastery.setXP(weap);
+    // by Rafag BUG-3
+    // this is the only place setXP is called with a parameter...
+    // when cheking, I noticed that setwepXP is called with a weap parameter
+    // This fix the weapon XP bar not updating on hit, only on swaping the tab
+
+    //combatMenus.weaponMastery.setXP(weap);
+    combatMenus.weaponMastery.setXP();
+    combatMenus.weaponMastery.setwepXP(weap);
     combatSkillProgressTable.weaponTypesTable.updateXP(game, weap.weaponType);
 
     game.bank.renderQueue.mastery = true;
     game.combat.renderQueue.mastery = true;
 
-    if (type.perWepMod && weap.masteryMaxed != weap.isMaxMastery) {
+    // by Rafag BUG-1
+    // Who is perWepMod??? only exist here (it is undefined)
+    // Changing to isPerWepMod fix the "on hit, activate the passive that was not active yet"
+    // but this also don't work 100%. because some weapons will not activate the passive because they have the isPerWepMod == false
+    // tools are an example. If you master a tool, they will not activate the passive...
+    // I do not unsderstand why not activate the tools and artifacts mastery on 100%.
+
+    //if (type.perWepMod && weap.masteryMaxed != weap.isMaxMastery) {
+    if (weap.masteryMaxed != weap.isMaxMastery) {
         type.addweaponmastery(weap);
         combatSkillProgressTable.weaponTypesTable.updateLevel(game, weap.weaponType);
 
+        // by Rafag BUG-4
+        // Also, I will call the function to change the text color here
+        combatMenus.weaponMastery.setWeaponMastery();
     }
 }
 let leftover = 0;
@@ -80,6 +98,10 @@ export function patchWeaponTypeLogic({ patch }) {
                 newType.toggleMasteredWeaponStats(newWeapon.masteryMaxed, newWeapon);
             }
         }
+
+        // by Rafag BUG-4
+        // calling the function to change the color of the text when the mastery passive activate
+        if (combatMenus.weaponMastery) combatMenus.weaponMastery.setWeaponMastery();
     });
 
     //Super waepon shit

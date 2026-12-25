@@ -323,7 +323,6 @@ export class WeaponTypesCombatMenu {
         this.typeMenu.bgIcon.src = type.media;
         this.typeMenu.type = type;
         const typeWM = type.activeWeapon && game.combat.player.equippedWeapon.masteryMaxed
-
         if (type.levelCap <= 1) {
             hideElement(this.weaponMastCont);
         }
@@ -335,25 +334,55 @@ export class WeaponTypesCombatMenu {
                 : [this.typeMenu.wepModPermanent, this.typeMenu.wepModPermanentTool];
             this.typeMenu.wepModType.innerText = typeLabel;
 
-            this.typeMenu.wepModType.classList.toggle("text-success", typeWM);
+            // by Rafag BUG-4
+            // I would left wepModType only in gray. Shift to green could show that the permanent part is activable
+            // If you want, you could put the function to swap the color inside the setWeaponMastery() function, and it will work everywhere
+
+            //this.typeMenu.wepModType.classList.toggle("text-success", typeWM);
+            this.typeMenu.wepModType.classList.toggle("text-success", false);
 
             this.typeMenu.wepModType._tippy.setContent(`<div class="text-center">${toolTipText}</div>`);
 
         }
         this.typeMenu.typeFlvText.innerText = type.flavorText || " ";
         this.setMods();
-        this.typeMenu.wepModText.querySelectorAll('span').forEach(span => { // Annoying retarded bullshit that I hate
-            span.classList.toggle("text-success", typeWM);
-            span.classList.toggle("text-danger", !typeWM);
-        });
+
+        // by Rafag BUG-4
+        // commented to call the proper function
+
+        //this.typeMenu.wepModText.querySelectorAll('span').forEach(span => { // Annoying retarded bullshit that I hate
+        //    span.classList.toggle("text-success", typeWM);
+        //    span.classList.toggle("text-danger", !typeWM);
+        //});
+        this.setWeaponMastery()
 
     }
+    
     setWeaponMastery() {
-        this.typeMenu.wepModText.querySelectorAll('span').forEach(span => { // Annoying retarded bullshit that I hate
-            span.classList.toggle("text-success", typeWM);
-            span.classList.toggle("text-danger", !typeWM);
-        });
+        // by Rafag BUG-4
+        // This function was not being used to update the color of the text on screen on achieve a mastery.
+        // and it was broken, typeWM was not being calculated here.  
+        // also, if you looked at a tools tab, you will never see green, even when this buff should be permanent. 
+
+        const type = this.typeMenu.type
+        
+        if (!type.isPerWepMod)
+        {
+            this.typeMenu.wepModText.querySelectorAll('span').forEach(span => { // Annoying retarded bullshit that I hate
+                span.classList.toggle("text-success", type.masteredWeapons.size > 0);
+                span.classList.toggle("text-danger", type.masteredWeapons.size == 0);
+            });
+        }
+        else
+        {
+            const typeWM = type.activeWeapon && game.combat.player.equippedWeapon.masteryMaxed
+            this.typeMenu.wepModText.querySelectorAll('span').forEach(span => { // Annoying retarded bullshit that I hate
+                span.classList.toggle("text-success", typeWM);
+                span.classList.toggle("text-danger", !typeWM);
+            });
+        }
     }
+
     renderTypeXP() {
         this.setXP();
     }

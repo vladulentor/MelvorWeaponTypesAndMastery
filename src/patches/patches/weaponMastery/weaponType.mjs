@@ -246,6 +246,14 @@ export class WeaponMastery extends RealmedObject {
     }
     onLoad(stupid) {
         this.maxXP = this.allWeapons.reduce((tot, w) => tot + w.weaponXPCap, 0);
+        // by Rafag
+        
+        // sequencing issue. 
+        // this.level needs this.xp needs this.name
+        // this.name needs to come before this.level
+        // could cause issue on XP calc 
+       
+        this.name = stupid && this._stupidName ? this._stupidName : this._normName;
         this._curLvl = this.level;
         this.computeProvidedStats(false);
         if (combatSkillProgressTable.weaponTypesTable) {
@@ -253,7 +261,6 @@ export class WeaponMastery extends RealmedObject {
             combatSkillProgressTable.weaponTypesTable.updateLevel(this.game, this);
 
         }
-        this.name = stupid && this._stupidName ? this._stupidName : this._normName;
         this.flavorText = stupid && this._stupidFlavorText ? this._stupidFlavorText : this._flavorText;
     }
     computeProvidedStats(updatePlayer = true) {

@@ -35,8 +35,57 @@ export async function setup(ctx) {
             stup = ctx.settings.section('──⚔──').get('stupid-mode');
         }
         catch (e) { }
-        for (const m of game.weaponMasteries.allObjects)
-            m.onLoad(stup)
+
+        // by Rafag BUG-2
+        // Here is where the problem with the 5% XP threshold is happening.
+        // I noticed that it was 5% for my main save, but was right to my test save. 
+        // the problem only started when I gave my test save the tools passive that I had (5%). then I noticed the problem. 
+        // the masteries are active onLoad() via makemasteredweapon()
+        // the extra 5% XP was computed on computeAllStats()
+        // this took some skills over the threshold, but this did not update immediatly. 
+        // You could force an update, but on reload, the problem came back, and you had to force the mastery to activate again.
+        
+        // I thought that only recheck the mastery table after the calculation would work, but you could trigger the extra 10% bonus XP 
+        // after the calculation (imagine the 5% boost puting you last tool on mastery status and activating Tools tier 5)
+        // this create the same problem, but now for 15%... Meaning that you have to recalculate...
+        // to solve this, a solution is remove the weapon bonus XP, or making that tools do not work on permanent effects. 
+
+        // Alternativly, we can do this: 
+
+        //for (const m of game.weaponMasteries.allObjects)
+        //    m.onLoad(stup)
+
+        let bonusChanged;
+        // at start, we have the base XP calculated
+        do {
+
+            bonusChanged = false;
+            let bonus
+            let newBonus
+
+            // First, we check the current modifier
+            bonus = game.modifiers.getValue("WTM:increaseWeaponXP", ModifierQuery.EMPTY) 
+
+            // Then, we recalculate all de XP
+            for (const m of game.weaponMasteries.allObjects) {
+                m.activeWeapon = undefined
+                m.onLoad(stup)
+            }
+
+            // We activathe the passives
+            game.combat.computeAllStats();
+
+            // And check again
+            newBonus = game.modifiers.getValue("WTM:increaseWeaponXP", ModifierQuery.EMPTY)
+
+            // If the bonus changed, we need to recalculate. 
+            if (bonus != newBonus)
+                    bonusChanged = true
+        } while (bonusChanged);
+
+
+
+
         if (combatMenus.weaponMastery) {
             combatMenus.weaponMastery.initSubMenus();
             if (game.combat.player.equippedWeaponType) {

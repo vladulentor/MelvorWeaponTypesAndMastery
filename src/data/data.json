@@ -536,7 +536,7 @@
           {
             "damageType": "Normal",
             "amplitude": 100,
-            "attackCount": 1
+            "attackCount": 0
           }
         ],
         "prehitEffects": [],
@@ -903,7 +903,7 @@
         "templateID": "melvorD:StaticSelfCountingModifier",
         "name": "Steadfast",
         "media": "assets/combat/status/steadfast.png",
-        "target": "Target",
+        "target": "Self",
         "parameters": [
           {
             "name": "turns",
@@ -947,7 +947,7 @@
         "templateID": "melvorD:StaticSelfCountingModifier",
         "name": "Wind Aura",
         "media": "assets/combat/status/auraair.png",
-        "target": "Target",
+        "target": "Self",
         "parameters": [
           {
             "name": "turns",
@@ -980,7 +980,7 @@
       {
         "id": "AuraWater",
         "templateID": "melvorD:StaticSelfCountingModifier",
-        "target": "Target",
+        "target": "Self",
         "name": "Chilly Aura",
         "media": "assets/combat/status/aurawater.png",
         "parameters": [
@@ -1027,7 +1027,7 @@
       {
         "id": "AuraEarth",
         "templateID": "melvorD:StaticSelfCountingModifier",
-        "target": "Target",
+        "target": "Self",
         "name": "Earthen Aura",
         "media": "assets/combat/status/auraearth.png",
         "parameters": [
@@ -1689,7 +1689,7 @@
         "parameters": [
           {
             "name": "turns",
-            "initialValue": 1
+            "initialValue": 0
           }
         ],
         "statGroups": [
@@ -1790,6 +1790,19 @@
             }
           }
         ],
+        "behaviours": [
+          {
+            "type": "ModifyParameter",
+            "chance": "sc.modifier.WTM.fearDurationIncreaseChance",
+            "paramName": "turns",
+            "newValue": "param.turns + 1",
+            "triggersOn": [
+              {
+                "type": "EffectApplied"
+              }
+            ]
+          }
+        ],
         "effectGroups": [
           "melvorD:Debuff",
           "melvorD:Fear",
@@ -1820,6 +1833,19 @@
                 }
               ]
             }
+          }
+        ],
+        "behaviours": [
+          {
+            "type": "ModifyParameter",
+            "chance": "sc.modifier.WTM.fearDurationIncreaseChance",
+            "paramName": "turns",
+            "newValue": "param.turns + 1",
+            "triggersOn": [
+              {
+                "type": "EffectApplied"
+              }
+            ]
           }
         ],
         "effectGroups": [
@@ -1999,6 +2025,19 @@
           {
             "name": "interval",
             "initialValue": 500
+          }
+        ],
+        "behaviours": [
+          {
+            "type": "DamageCharacter",
+            "value": "p.damagePerProc",
+            "damageType": "Bleed",
+            "triggersOn": [
+              {
+                "type": "TimerFired",
+                "timerName": "proc"
+              }
+            ]
           }
         ],
         "damageGroups": [
@@ -3777,11 +3816,11 @@
                               "melvorD:Shield"
                             ]
                           }
-                        ],
-                        "modifiers": {
-                          "flatStabAttackBonus": 15,
-                          "convertMissIntoHit": 5
-                        }
+                        ]
+                      },
+                      "modifiers": {
+                        "flatStabAttackBonus": 15,
+                        "convertMissIntoHit": 5
                       }
                     }
                   ]
@@ -3846,17 +3885,17 @@
                               "melvorD:Shield"
                             ]
                           }
-                        ],
-                        "modifiers": {
-                          "attackInterval": -5,
-                          "minHitBasedOnMaxHit": 5,
-                          "ignoreResistanceWhenAttackingChance": [
-                            {
-                              "damageTypeID": "melvorD:Normal",
-                              "value": 10
-                            }
-                          ]
-                        }
+                        ]
+                      },
+                      "modifiers": {
+                        "attackInterval": -5,
+                        "minHitBasedOnMaxHit": 5,
+                        "ignoreResistanceWhenAttackingChance": [
+                          {
+                            "damageTypeID": "melvorD:Normal",
+                            "value": 10
+                          }
+                        ]
                       }
                     }
                   ]
@@ -3955,11 +3994,11 @@
                               "melvorD:Shield"
                             ]
                           }
-                        ],
-                        "modifiers": {
-                          "convertMissIntoHit": 5,
-                          "flatStabAttackBonus": 30
-                        }
+                        ]
+                      },
+                      "modifiers": {
+                        "convertMissIntoHit": 5,
+                        "flatStabAttackBonus": 30
                       }
                     }
                   ],
@@ -4316,7 +4355,7 @@
               "mediaAlt": "assets/black_filled_svgs/curvedswords.svg",
               "mediaCol": "assets/filled_svgs/curvedswords.svg",
               "type": "melee",
-              "isPerWepMod": false,
+              "isPerWepMod": true,
               "wepModifiers": {
                 "modifiers": {
                   "WTM:slashingOnSummon": 15,
@@ -6182,20 +6221,26 @@
                           }
                         ]
                       },
-                      "effectIgnoreChance": [
-                        {
-                          "effectGroupID": "melvorD:Slow",
-                          "value": 35
-                        },
-                        {
-                          "effectGroupID": "melvorD:Stun",
-                          "value": 35
-                        },
-                        {
-                          "effectGroupID": "melvorD:Sleep",
-                          "value": 35
-                        }
-                      ]
+                      "modifiers": {
+                        "effectIgnoreChance": [
+                          {
+                            "effectGroupID": "melvorD:Slow",
+                            "value": 35
+                          },
+                          {
+                            "effectGroupID": "melvorD:Stun",
+                            "value": 35
+                          },
+                          {
+                            "effectGroupID": "melvorD:Sleep",
+                            "value": 35
+                          },
+                          {
+                            "effectGroupID": "melvorD:Freeze",
+                            "value": 35
+                          }
+                        ]
+                      }
                     }
                   ]
                 },
@@ -7739,7 +7784,7 @@
                         "description": "Unlock a boon based on attuned element",
                         "condition": {
                           "type": "WeaponType",
-                          "weaponType": "WTM:Thrown"
+                          "weaponType": "WTM:Staves"
                         },
                         "modifiers": {
                           "magicMaxHit": 5
@@ -7877,7 +7922,7 @@
                         "description": "Attuning to an element surrounds you in a protective Aura",
                         "condition": {
                           "type": "WeaponType",
-                          "weaponType": "WTM:Thrown"
+                          "weaponType": "WTM:Staves"
                         },
                         "modifiers": {}
                       }
